@@ -14,7 +14,7 @@ namespace BookOfTravels.LanPlay
         internal static bool LanSessionActive;
 
         private bool _visible;
-        private Rect _window = new Rect(40, 40, 360, 210);
+        private Rect _window = new Rect(40, 40, 360, 230);
         private string _address;
         private string _account;
         private string _password;
@@ -29,12 +29,21 @@ namespace BookOfTravels.LanPlay
 
         private static bool OnMenu => NetworkManagerMMO.Instance != null && !NetworkClient.active && !NetworkServer.active;
 
+        private const int WindowId = 0x4C414E;
+        private static readonly string[] FieldOrder = { "lan_address", "lan_account", "lan_password" };
+
+        private string _focusNext;
+        private int _mouseDownsLogged;
+
         public void OnGUI()
         {
             var e = Event.current;
             if (e.type == EventType.KeyDown && e.keyCode == Plugin.Settings.ToggleKey.Value)
             {
                 _visible = !_visible;
+                if (_visible)
+                    _focusNext = string.IsNullOrWhiteSpace(_address) ? "lan_address"
+                        : string.IsNullOrWhiteSpace(_account) ? "lan_account" : "lan_password";
                 e.Use();
             }
 
@@ -47,17 +56,66 @@ namespace BookOfTravels.LanPlay
                 return;
             }
 
-            _window = GUILayout.Window(0x4C414E, _window, DrawWindow, "LAN play");
+            LogMouseDiagnostics(e);
+            HandleKeyboardNavigation(e);
+
+            _window = GUILayout.Window(WindowId, _window, DrawWindow, "LAN play");
+
+            // Mouse clicks don't reach IMGUI on some setups (seen on Wayland with the game running at a
+            // non-native resolution), so make sure the window is fully usable from the keyboard.
+            if (_focusNext != null && e.type == EventType.Repaint)
+            {
+                GUI.FocusWindow(WindowId);
+                GUI.FocusControl(_focusNext);
+                _focusNext = null;
+            }
+        }
+
+        private void HandleKeyboardNavigation(Event e)
+        {
+            if (e.type != EventType.KeyDown)
+                return;
+
+            if (e.keyCode == KeyCode.Tab)
+            {
+                var current = System.Array.IndexOf(FieldOrder, GUI.GetNameOfFocusedControl());
+                var step = e.shift ? FieldOrder.Length - 1 : 1;
+                _focusNext = FieldOrder[(current + step + FieldOrder.Length) % FieldOrder.Length];
+                e.Use();
+            }
+            else if ((e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) && !NetworkClient.active)
+            {
+                Connect();
+                e.Use();
+            }
+            else if (e.keyCode == KeyCode.Escape)
+            {
+                _visible = false;
+                e.Use();
+            }
+        }
+
+        private void LogMouseDiagnostics(Event e)
+        {
+            if (e.type != EventType.MouseDown || _mouseDownsLogged >= 5)
+                return;
+            _mouseDownsLogged++;
+            Plugin.Log.LogInfo($"IMGUI MouseDown at {e.mousePosition} (button {e.button}); window {_window}; " +
+                               $"screen {Screen.width}x{Screen.height}, fullscreen {Screen.fullScreenMode}");
         }
 
         private void DrawWindow(int id)
         {
             GUILayout.Label("Server address (host or host:port)");
+            GUI.SetNextControlName("lan_address");
             _address = GUILayout.TextField(_address ?? "");
             GUILayout.Label("Account name");
+            GUI.SetNextControlName("lan_account");
             _account = GUILayout.TextField(_account ?? "");
             GUILayout.Label("Password (don't use a real one)");
+            GUI.SetNextControlName("lan_password");
             _password = GUILayout.PasswordField(_password ?? "", '*');
+            GUILayout.Label("Tab: next field   Enter: connect   Esc: close");
 
             GUILayout.BeginHorizontal();
             if (NetworkClient.active)

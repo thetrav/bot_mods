@@ -33,8 +33,17 @@ namespace BookOfTravels.LanPlay
 
             // A client started from the same install writes BepInEx/LogOutput.log too, so give the
             // server its own complete log that can't be clobbered.
+            // Linux has no cross-process file locks, so both would write into the same LogOutput.log.
+            // The server therefore drops BepInEx's LogOutput.log listener and logs only to LanServer.log.
             if (Settings.ServerMode)
+            {
+                foreach (var disk in BepInEx.Logging.Logger.Listeners.OfType<BepInEx.Logging.DiskLogListener>().ToList())
+                {
+                    BepInEx.Logging.Logger.Listeners.Remove(disk);
+                    disk.Dispose();
+                }
                 BepInEx.Logging.Logger.Listeners.Add(new BepInEx.Logging.DiskLogListener("LanServer.log", BepInEx.Logging.LogLevel.All));
+            }
 
             new Harmony(Guid).PatchAll(typeof(Plugin).Assembly);
 
