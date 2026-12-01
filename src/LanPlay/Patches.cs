@@ -52,6 +52,22 @@ namespace BookOfTravels.LanPlay
         }
     }
 
+    // ---- Save everyone before the server stops. ----
+    // The game only saves on a 60s timer: on quit, OnStopServer marks the database as closing and the
+    // per-player saves in PlayerBase.OnDestroy then fail ("Database is not open"). Every shutdown path
+    // (SIGTERM -> OnApplicationQuit, or an explicit stop) goes through Mirror's NetworkManager.StopServer,
+    // which (unlike NetworkManagerMMO's overrides) has no base.* call and patches safely.
+
+    [HarmonyPatch(typeof(NetworkManager), nameof(NetworkManager.StopServer))]
+    internal static class SaveOnStopServerPatch
+    {
+        private static void Prefix()
+        {
+            if (Plugin.Settings.ServerMode && NetworkServer.active)
+                ServerRunner.SaveAllPlayers("server stopping");
+        }
+    }
+
     // ---- Server-side logging, so the dedicated server's log shows who comes and goes. ----
 
     // Connects/disconnects are logged by ServerRunner polling NetworkServer.connections. Don't patch

@@ -24,7 +24,10 @@ This plugin:
   name and password, then connects using the game's local login path.
 
 Accounts are created automatically the first time a name logs in. Characters and the world are saved
-on the **server** machine in `~/.config/unity3d/MightAndDelight/BookOfTravels/data.sav`.
+on the **server** machine, in a game profile of their own:
+`~/.local/share/book-of-travels-lan-server/unity3d/MightAndDelight/BookOfTravels/data.sav`. Override the
+folder with `SERVER_DATA_DIR`. The server never touches the normal single-player profile in
+`~/.config/unity3d/MightAndDelight/BookOfTravels`.
 
 ### Setup (Linux, native Steam build)
 
@@ -44,7 +47,11 @@ scripts, and `-p:GameDir=...` (or a `Directory.Build.user.props`) for a plain `d
 scripts/run-server.sh                    # headless, port from config (7777)
 scripts/run-server.sh --lan-port=7800    # other port
 NOGRAPHICS=0 scripts/run-server.sh       # small window instead of headless, for debugging
+scripts/stop-server.sh                   # stop a server running elsewhere (or press Ctrl+C in its terminal)
 ```
+
+Stopping the server with Ctrl+C or `stop-server.sh` saves every player first. The game also saves on
+its own every 60 seconds. A hard kill (`kill -9`, power loss) loses at most that minute.
 
 Allow the port through the server's firewall, for example
 `sudo firewall-cmd --add-port=7777/tcp` (add `--permanent` to keep it).
@@ -54,8 +61,7 @@ game, press **F8** on the main menu, then enter the server's LAN IP, a name and 
 
 **Playing on the server machine:** the server doesn't register with Steam, so Steam won't think the
 game is already running. Launch the game from Steam as usual and join `127.0.0.1` with F8. Mind the
-memory: the server alone uses about 8 GB of RAM. Don't play offline single-player on the server machine
-while the server runs, because both use the same `data.sav`.
+memory: the server alone uses about 8 GB of RAM.
 
 Settings live in `BepInEx/config/bookoftravels.lanplay.cfg` in the game folder. The server writes its
 own log to `BepInEx/LanServer.log`.

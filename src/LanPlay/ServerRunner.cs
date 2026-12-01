@@ -79,6 +79,27 @@ namespace BookOfTravels.LanPlay
             _nextStatusLog = Time.realtimeSinceStartup + 60f;
         }
 
+        /// <summary>Saves every player in the world now (characters and inventories).</summary>
+        internal static void SaveAllPlayers(string reason)
+        {
+            try
+            {
+                var players = System.Linq.Enumerable.ToList(
+                    System.Linq.Enumerable.Where(PlayerBase.onlinePlayers.Values, p => p != null));
+                if (players.Count == 0)
+                {
+                    Plugin.Log.LogInfo($"Save ({reason}): no players in the world.");
+                    return;
+                }
+                Database.Transact(players, true, (System.Action<System.Collections.Generic.List<PlayerBase>, bool>)Database.CharacterSave);
+                Plugin.Log.LogInfo($"Save ({reason}): saved {players.Count} player(s).");
+            }
+            catch (System.Exception e)
+            {
+                Plugin.Log.LogError($"Save ({reason}) failed: {e}");
+            }
+        }
+
         // Polled rather than patched: patching the game's connect/disconnect handlers broke them.
         private readonly System.Collections.Generic.Dictionary<int, string> _knownConnections =
             new System.Collections.Generic.Dictionary<int, string>();
