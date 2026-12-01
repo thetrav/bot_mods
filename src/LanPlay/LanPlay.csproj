@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>BookOfTravels.LanPlay</AssemblyName>
+    <RootNamespace>BookOfTravels.LanPlay</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <!-- Game assemblies are compiled against Unity's own BCL; silence unification noise. -->
+    <NoWarn>$(NoWarn);MSB3277;CS0618</NoWarn>
+  </PropertyGroup>
+
+  <!-- Everything below is supplied by the game / BepInEx at runtime: never copy it. -->
+  <ItemGroup>
+    <Reference Include="$(BepInExCore)/BepInEx.dll" Private="false" />
+    <Reference Include="$(BepInExCore)/0Harmony.dll" Private="false" />
+
+    <Reference Include="$(GameManaged)/UnityEngine.dll" Private="false" />
+    <Reference Include="$(GameManaged)/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(GameManaged)/UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="$(GameManaged)/UnityEngine.TextRenderingModule.dll" Private="false" />
+
+    <Reference Include="$(GameManaged)/Mirror.dll" Private="false" />
+    <Reference Include="$(GameManaged)/Telepathy.dll" Private="false" />
+
+    <Reference Include="$(GameManaged)/Years.General.Base.Assembly.dll" Private="false" />
+    <Reference Include="$(GameManaged)/Years.General.General.Assembly.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckReferencePaths" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GameManaged)/Mirror.dll')" Text="Game not found at '$(GameDir)'. Set GameDir (see README)." />
+    <Error Condition="!Exists('$(BepInExCore)/BepInEx.dll')" Text="BepInEx not found in .cache. Run scripts/install-bepinex.sh first." />
+  </Target>
+
+</Project>

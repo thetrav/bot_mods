@@ -1,0 +1,15 @@
+# Build output
+bin/
+obj/
+*.user
+
+# Downloaded tooling (BepInEx zips etc.)
+.cache/
+
+# Never commit game code or assets: no decompiled sources, no game DLLs.
+decomp/
+decompiled/
+*.dll
+
+# Local overrides
+Directory.Build.user.props

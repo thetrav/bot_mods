@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    Shared paths. Override GameDir without editing this file by creating
+    Directory.Build.user.props (gitignored) or passing -p:GameDir=... to dotnet.
+  -->
+  <Import Project="Directory.Build.user.props" Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.user.props')" />
+
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">$(HOME)/.local/share/Steam/steamapps/common/Book of Travels</GameDir>
+    <GameManaged>$(GameDir)/BookOfTravels_Data/Managed</GameManaged>
+    <BepInExVersion>5.4.23.6</BepInExVersion>
+    <BepInExCore>$(MSBuildThisFileDirectory).cache/BepInEx_$(BepInExVersion)/BepInEx/core</BepInExCore>
+  </PropertyGroup>
+</Project>
