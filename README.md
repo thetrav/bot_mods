@@ -52,7 +52,13 @@ Allow the port through the server's firewall, for example
 **Join from a client:** set the game's Steam launch options to `./run_bepinex.sh %command%`, start the
 game, press **F8** on the main menu, then enter the server's LAN IP, a name and a password.
 
-Settings live in `BepInEx/config/bookoftravels.lanplay.cfg` in the game folder.
+**Playing on the server machine:** the server doesn't register with Steam, so Steam won't think the
+game is already running. Launch the game from Steam as usual and join `127.0.0.1` with F8. Mind the
+memory: the server alone uses about 8 GB of RAM. Don't play offline single-player on the server machine
+while the server runs, because both use the same `data.sav`.
+
+Settings live in `BepInEx/config/bookoftravels.lanplay.cfg` in the game folder. The server writes its
+own log to `BepInEx/LanServer.log`.
 
 **Uninstall:** run `scripts/install-bepinex.sh --remove` and clear the Steam launch options.
 

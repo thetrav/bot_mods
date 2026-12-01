@@ -24,6 +24,7 @@
 
     <Reference Include="$(GameManaged)/Mirror.dll" Private="false" />
     <Reference Include="$(GameManaged)/Telepathy.dll" Private="false" />
+    <Reference Include="$(GameManaged)/com.rlabrecque.steamworks.net.dll" Private="false" />
 
     <Reference Include="$(GameManaged)/Years.General.Base.Assembly.dll" Private="false" />
     <Reference Include="$(GameManaged)/Years.General.General.Assembly.dll" Private="false" />

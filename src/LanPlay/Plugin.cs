@@ -31,6 +31,11 @@ namespace BookOfTravels.LanPlay
             Settings = new Settings(Config);
             Settings.ApplyCommandLine(Environment.GetCommandLineArgs());
 
+            // A client started from the same install writes BepInEx/LogOutput.log too, so give the
+            // server its own complete log that can't be clobbered.
+            if (Settings.ServerMode)
+                BepInEx.Logging.Logger.Listeners.Add(new BepInEx.Logging.DiskLogListener("LanServer.log", BepInEx.Logging.LogLevel.All));
+
             new Harmony(Guid).PatchAll(typeof(Plugin).Assembly);
 
             // The game destroys BepInEx's manager object during startup, which silently stops this

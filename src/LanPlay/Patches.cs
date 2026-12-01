@@ -31,6 +31,35 @@ namespace BookOfTravels.LanPlay
         }
     }
 
+    // ---- Keep the dedicated server away from Steam. ----
+    // The server doesn't need Steam (local login), and if it registers with Steam, Steam counts the
+    // game as running, which blocks starting a normal copy to play on the same machine.
+
+    [HarmonyPatch(typeof(Steamworks.SteamAPI), nameof(Steamworks.SteamAPI.Init))]
+    internal static class SteamInitPatch
+    {
+        private static bool Prefix(ref bool __result)
+        {
+            if (!Plugin.Settings.ServerMode)
+                return true;
+            Plugin.Log.LogInfo("Server mode: not connecting to Steam.");
+            __result = false;
+            return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(Steamworks.SteamAPI), nameof(Steamworks.SteamAPI.RestartAppIfNecessary))]
+    internal static class SteamRestartPatch
+    {
+        private static bool Prefix(ref bool __result)
+        {
+            if (!Plugin.Settings.ServerMode)
+                return true;
+            __result = false;
+            return false;
+        }
+    }
+
     // ---- Server-side logging, so the dedicated server's log shows who comes and goes. ----
 
     [HarmonyPatch(typeof(NetworkManager), nameof(NetworkManager.OnServerConnect))]

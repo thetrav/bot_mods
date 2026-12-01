@@ -4,7 +4,9 @@
 #   scripts/run-server.sh --lan-port=7800      any extra args are passed to the game
 #   NOGRAPHICS=0 scripts/run-server.sh         keep a (small) window, for debugging
 #
-# Log: BepInEx/LogOutput.log in the game folder, and the game's own log on stdout.
+# Log: BepInEx/LanServer.log in the game folder (plugin + BepInEx), and the game's own log on stdout.
+# Steam doesn't see the server (the plugin skips Steam in server mode), so you can still launch the
+# game normally from Steam on the same machine and join via F8 -> 127.0.0.1.
 # The world/characters are saved in ~/.config/unity3d/MightAndDelight/BookOfTravels/data.sav
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
