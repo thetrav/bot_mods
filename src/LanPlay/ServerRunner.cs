@@ -24,6 +24,7 @@ namespace BookOfTravels.LanPlay
         {
             if (_started)
             {
+                LogConnectionChanges();
                 LogStatusPeriodically();
                 return;
             }
@@ -76,6 +77,33 @@ namespace BookOfTravels.LanPlay
                 ? "Server is listening."
                 : "StartServer() returned but NetworkServer is not active; check the log above for errors.");
             _nextStatusLog = Time.realtimeSinceStartup + 60f;
+        }
+
+        // Polled rather than patched: patching the game's connect/disconnect handlers broke them.
+        private readonly System.Collections.Generic.Dictionary<int, string> _knownConnections =
+            new System.Collections.Generic.Dictionary<int, string>();
+
+        private void LogConnectionChanges()
+        {
+            var current = NetworkServer.connections;
+            foreach (var pair in current)
+            {
+                if (pair.Value != null && !_knownConnections.ContainsKey(pair.Key))
+                {
+                    _knownConnections[pair.Key] = pair.Value.address;
+                    Plugin.Log.LogInfo($"Client connected: {pair.Value.address} (connection {pair.Key}); {current.Count} connected");
+                }
+            }
+
+            if (_knownConnections.Count == current.Count)
+                return;
+            foreach (var id in new System.Collections.Generic.List<int>(_knownConnections.Keys))
+            {
+                if (current.ContainsKey(id))
+                    continue;
+                Plugin.Log.LogInfo($"Client disconnected: {_knownConnections[id]} (connection {id}); {current.Count} connected");
+                _knownConnections.Remove(id);
+            }
         }
 
         private void LogStatusPeriodically()

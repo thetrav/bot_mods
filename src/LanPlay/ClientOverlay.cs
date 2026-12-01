@@ -37,6 +37,13 @@ namespace BookOfTravels.LanPlay
 
         public void OnGUI()
         {
+            if (LanSessionActive && !NetworkClient.active)
+            {
+                LanSessionActive = false;
+                _message = "Disconnected.";
+                Plugin.Log.LogInfo("Disconnected from LAN server.");
+            }
+
             var e = Event.current;
             if (e.type == EventType.KeyDown && e.keyCode == Plugin.Settings.ToggleKey.Value)
             {

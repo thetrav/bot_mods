@@ -20,16 +20,8 @@ namespace BookOfTravels.LanPlay
         }
     }
 
-    [HarmonyPatch(typeof(NetworkManagerMMO), nameof(NetworkManagerMMO.OnClientDisconnect))]
-    internal static class ClientDisconnectPatch
-    {
-        private static void Prefix()
-        {
-            if (ClientOverlay.LanSessionActive)
-                Plugin.Log.LogInfo("Disconnected from LAN server.");
-            ClientOverlay.LanSessionActive = false;
-        }
-    }
+    // No patch on OnClientDisconnect (it calls base.OnClientDisconnect, which breaks under Harmony, see
+    // below); ClientOverlay notices the disconnect by polling NetworkClient.active instead.
 
     // ---- Keep the dedicated server away from Steam. ----
     // The server doesn't need Steam (local login), and if it registers with Steam, Steam counts the
@@ -62,26 +54,9 @@ namespace BookOfTravels.LanPlay
 
     // ---- Server-side logging, so the dedicated server's log shows who comes and goes. ----
 
-    [HarmonyPatch(typeof(NetworkManager), nameof(NetworkManager.OnServerConnect))]
-    internal static class ServerConnectPatch
-    {
-        private static void Postfix(NetworkConnectionToClient conn)
-        {
-            if (Plugin.Settings.ServerMode)
-                Plugin.Log.LogInfo($"Client connected: {conn.address} (connection {conn.connectionId}); " +
-                                   $"{NetworkServer.connections.Count} connected");
-        }
-    }
-
-    [HarmonyPatch(typeof(NetworkManagerMMO), nameof(NetworkManagerMMO.OnServerDisconnect))]
-    internal static class ServerDisconnectPatch
-    {
-        private static void Prefix(NetworkConnectionToClient conn)
-        {
-            if (Plugin.Settings.ServerMode)
-                Plugin.Log.LogInfo($"Client disconnected: {conn.address} (connection {conn.connectionId})");
-        }
-    }
+    // Connects/disconnects are logged by ServerRunner polling NetworkServer.connections. Don't patch
+    // NetworkManagerMMO.OnServerDisconnect: Harmony's rewrite of it fails at runtime ("Method has zero
+    // rva", from its base.OnServerDisconnect call), which skips the game's player cleanup.
 
     [HarmonyPatch(typeof(NetworkManagerMMO), "OnServerLogin")]
     internal static class ServerLoginPatch
