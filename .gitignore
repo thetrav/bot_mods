@@ -13,3 +13,6 @@ decompiled/
 
 # Local overrides
 Directory.Build.user.props
+
+# Packaged bundles
+dist/
