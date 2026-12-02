@@ -16,6 +16,7 @@ namespace BookOfTravels.LanPlay
         private const float StatusIntervalSeconds = 300f;
 
         private bool _started;
+        private bool _memoryReported;
         private float _managerSeenAt = -1f;
         private float _nextWaitLog;
         private float _nextStatusLog;
@@ -24,6 +25,11 @@ namespace BookOfTravels.LanPlay
         {
             if (_started)
             {
+                if (Plugin.Settings.MemoryReport && !_memoryReported && NetworkManagerMMO.Instance != null && NetworkManagerMMO.Instance.SetupDone)
+                {
+                    _memoryReported = true;
+                    MemoryReport.Log();
+                }
                 LogConnectionChanges();
                 LogStatusPeriodically();
                 return;
@@ -127,16 +133,32 @@ namespace BookOfTravels.LanPlay
             }
         }
 
+        private int _framesSinceStatus;
+        private float _statusWindowStart;
+        private float _worstFrame;
+
         private void LogStatusPeriodically()
         {
             var now = Time.realtimeSinceStartup;
+            _framesSinceStatus++;
+            if (Time.unscaledDeltaTime > _worstFrame)
+                _worstFrame = Time.unscaledDeltaTime;
             if (now < _nextStatusLog)
                 return;
-            _nextStatusLog = now + StatusIntervalSeconds;
+            _nextStatusLog = now + StatusInterval;
 
+            // Server frame rate is the health signal: if it drops, the world simulation is struggling
+            // (CPU, or memory pressure when running under a MemoryHigh cap).
+            var fps = _framesSinceStatus / Mathf.Max(0.001f, now - _statusWindowStart);
             var manager = NetworkManagerMMO.Instance;
-            Plugin.Log.LogInfo($"Status: server active={NetworkServer.active}, connections={NetworkServer.connections.Count}, " +
-                               $"players in world={PlayerBase.onlinePlayers.Count}, setup done={manager != null && manager.SetupDone}");
+            Plugin.Log.LogInfo($"Status: connections={NetworkServer.connections.Count}, players in world={PlayerBase.onlinePlayers.Count}, " +
+                               $"setup done={manager != null && manager.SetupDone}, {fps:F0} fps (worst frame {_worstFrame * 1000f:F0} ms)");
+            _framesSinceStatus = 0;
+            _statusWindowStart = now;
+            _worstFrame = 0f;
         }
+
+        private static float StatusInterval =>
+            int.TryParse(System.Environment.GetEnvironmentVariable("LAN_STATUS_SECONDS"), out var s) && s > 0 ? s : StatusIntervalSeconds;
     }
 }

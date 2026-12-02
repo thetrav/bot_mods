@@ -60,13 +60,42 @@ Allow the port through the server's firewall, for example
 game, press **F8** on the main menu, then enter the server's LAN IP, a name and a password.
 
 **Playing on the server machine:** the server doesn't register with Steam, so Steam won't think the
-game is already running. Launch the game from Steam as usual and join `127.0.0.1` with F8. Mind the
-memory: the server alone uses about 8 GB of RAM.
+game is already running. Launch the game from Steam as usual and join `127.0.0.1` with F8.
+
+The server holds the whole world in memory, about **8 GB**. If you also play on the server machine,
+start it with a soft memory cap:
+
+```sh
+MEMORY_HIGH=4G scripts/run-server.sh
+```
+
+Above the cap, Linux moves the server's least-used memory (mostly areas nobody is in) into swap. On
+Fedora that is zram, compressed RAM at about 3:1. The game client then keeps the real RAM. In testing,
+a 4G cap left an idle server at the same ~30 fps as uncapped, with world setup about 10 s slower.
+This needs swap (or zram) to be enabled.
+
+Why not shrink the server itself? See *Server memory* below.
 
 Settings live in `BepInEx/config/bookoftravels.lanplay.cfg` in the game folder. The server writes its
 own log to `BepInEx/LanServer.log`.
 
 **Uninstall:** run `scripts/install-bepinex.sh --remove` and clear the Steam launch options.
+
+### Server memory
+
+Measured with `scripts/run-server.sh --lan-memory-report`, which logs memory per scene and a breakdown
+by asset type:
+
+- `Essentials` (managers, UI, prefab libraries) takes 1.4 GB. The 50 level scenes add 4 GB. Spawning the
+  world's NPCs, props and events adds another 2 GB.
+- It is mostly the world's ~850k GameObjects and 1.8M components, not graphics. With no GPU, Unity keeps
+  little texture data.
+- Things that were tried and rejected:
+  - Unloading textures and audio frees only ~0.3 GB, and it breaks NPC spawning, because
+    `CharacterForm.AlphaTextureCheck` reads clothing textures.
+  - Destroying renderers frees ~0.6 GB, and `CloudManager` then throws every frame.
+  - Unity's allocator doesn't return freed memory to the OS, so freeing after load doesn't shrink the
+    process at all.
 
 ### Status
 

@@ -21,6 +21,9 @@
     <Reference Include="$(GameManaged)/UnityEngine.CoreModule.dll" Private="false" />
     <Reference Include="$(GameManaged)/UnityEngine.IMGUIModule.dll" Private="false" />
     <Reference Include="$(GameManaged)/UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="$(GameManaged)/UnityEngine.AudioModule.dll" Private="false" />
+    <Reference Include="$(GameManaged)/UnityEngine.AnimationModule.dll" Private="false" />
+    <Reference Include="$(GameManaged)/UnityEngine.TerrainModule.dll" Private="false" />
 
     <Reference Include="$(GameManaged)/Mirror.dll" Private="false" />
     <Reference Include="$(GameManaged)/Telepathy.dll" Private="false" />

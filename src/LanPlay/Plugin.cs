@@ -53,6 +53,8 @@ namespace BookOfTravels.LanPlay
             host.hideFlags = HideFlags.HideAndDontSave;
             DontDestroyOnLoad(host);
             host.AddComponent<LanPlayBehaviour>();
+            if (Settings.MemoryReport)
+                MemoryReport.TrackSceneLoads();
 
             Log.LogInfo($"{Name} {Version} loaded. Mode: {(Settings.ServerMode ? "SERVER" : "client")}, " +
                         $"port {Settings.Port.Value}, args: {string.Join(" ", Environment.GetCommandLineArgs().Skip(1))}");
@@ -118,6 +120,9 @@ namespace BookOfTravels.LanPlay
         /// <summary>Server mode is on if the config says so or --lan-server was passed.</summary>
         public bool ServerMode;
 
+        /// <summary>--lan-memory-report: log memory per scene load, and a breakdown once the world is set up.</summary>
+        public bool MemoryReport;
+
         public Settings(ConfigFile config)
         {
             Port = config.Bind("General", "Port", 7777,
@@ -147,6 +152,8 @@ namespace BookOfTravels.LanPlay
             {
                 if (arg == "--lan-server")
                     ServerMode = true;
+                else if (arg == "--lan-memory-report")
+                    MemoryReport = true;
                 else if (TryValue(arg, "--lan-port=", out var port) && int.TryParse(port, out var p))
                     Port.Value = p;
                 else if (TryValue(arg, "--lan-max-players=", out var max) && int.TryParse(max, out var m))

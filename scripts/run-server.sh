@@ -42,7 +42,16 @@ cd "$GAME_DIR"
 export SteamAppId="$STEAM_APP_ID"
 export XDG_CONFIG_HOME="$SERVER_DATA_DIR"
 
-./run_bepinex.sh "./$GAME_EXE" "${args[@]}" "$@" &
+launcher=()
+if [[ -n "${MEMORY_HIGH:-}" ]]; then
+  # Soft RAM cap (cgroup memory.high): above it the kernel pushes the server's coldest memory into swap
+  # (zram on Fedora, compressed ~3:1) instead of squeezing other programs, such as a game client on
+  # the same machine. Most of the server's memory is world it rarely touches.
+  echo "Soft memory cap: $MEMORY_HIGH"
+  launcher=(systemd-run --user --scope --quiet --collect -p "MemoryHigh=$MEMORY_HIGH" --)
+fi
+
+"${launcher[@]}" ./run_bepinex.sh "./$GAME_EXE" "${args[@]}" "$@" &
 game_pid=$!
 
 # Turn Ctrl+C (and our own SIGTERM) into a single SIGTERM to the game, which quits cleanly and saves.
