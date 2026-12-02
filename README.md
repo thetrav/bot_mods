@@ -111,3 +111,9 @@ over a VPN (Tailscale, WireGuard), not as an open internet server.
 - Never commit game code or assets. `.gitignore` blocks `*.dll` and `decomp/`. Decompile into a folder
   outside the repo when investigating.
 - Game and BepInEx assemblies are referenced from the install at build time, never copied.
+
+## License
+
+The code in this repo is under the [MIT License](LICENSE). It contains no game code or assets: you need
+your own copy of Book of Travels to build or use it. Book of Travels is the property of Might and Delight;
+this project is unofficial and not affiliated with them.
