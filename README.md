@@ -76,8 +76,14 @@ This needs swap (or zram) to be enabled.
 
 Why not shrink the server itself? See *Server memory* below.
 
-Settings live in `BepInEx/config/bookoftravels.lanplay.cfg` in the game folder. The server writes its
-own log to `BepInEx/LanServer.log`.
+The world takes 2–3 minutes to load. The console says `Server is listening` first, then
+`READY for players` with the addresses to type into F8. Players who connect before that wait at the
+login screen. The console then shows joins, leaves, saves, a status line every 5 minutes and plugin
+errors.
+
+Settings live in `BepInEx/config/bookoftravels.lanplay.cfg` in the game folder. Full logs:
+`BepInEx/LanServer.log` in the game folder (plugin and BepInEx), and the game engine's own log in
+`~/.local/share/book-of-travels-lan-server/engine.log`. The previous run's logs are kept as `*.1`.
 
 **Uninstall:** run `scripts/install-bepinex.sh --remove` and clear the Steam launch options.
 

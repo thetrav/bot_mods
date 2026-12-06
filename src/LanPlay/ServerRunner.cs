@@ -25,6 +25,7 @@ namespace BookOfTravels.LanPlay
         {
             if (_started)
             {
+                LogWhenReady();
                 if (Plugin.Settings.MemoryReport && !_memoryReported && NetworkManagerMMO.Instance != null && NetworkManagerMMO.Instance.SetupDone)
                 {
                     _memoryReported = true;
@@ -80,9 +81,55 @@ namespace BookOfTravels.LanPlay
             manager.StartServer();
 
             Plugin.Log.LogInfo(NetworkServer.active
-                ? "Server is listening."
+                ? "Server is listening. Loading the world (2-3 minutes); players can connect once it says ready."
                 : "StartServer() returned but NetworkServer is not active; check the log above for errors.");
-            _nextStatusLog = Time.realtimeSinceStartup + 60f;
+            _startedAt = Time.realtimeSinceStartup;
+            _nextStatusLog = _startedAt + 60f;
+        }
+
+        private float _startedAt;
+        private bool _readyLogged;
+
+        /// <summary>
+        /// One clear line when the world has finished loading: "listening" comes a couple of minutes
+        /// earlier, and players who connect before this sit at the login screen.
+        /// </summary>
+        private void LogWhenReady()
+        {
+            if (_readyLogged || NetworkManagerMMO.Instance == null || !NetworkManagerMMO.Instance.SetupDone)
+                return;
+            _readyLogged = true;
+            var port = Plugin.Settings.Port.Value;
+            var loadSeconds = Time.realtimeSinceStartup - _startedAt;
+            Plugin.Log.LogMessage($"World loaded after {loadSeconds:F0} s: READY for players on TCP port {port}. " +
+                                  $"Join with F8 and address: {JoinAddresses(port)}");
+        }
+
+        /// <summary>This machine's LAN IPv4 addresses, as players would type them into the F8 window.</summary>
+        private static string JoinAddresses(int port)
+        {
+            var suffix = port == 7777 ? "" : $":{port}";
+            var addresses = new System.Collections.Generic.List<string>();
+            try
+            {
+                foreach (var nic in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (nic.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up ||
+                        nic.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Loopback)
+                        continue;
+                    foreach (var ip in nic.GetIPProperties().UnicastAddresses)
+                    {
+                        if (ip.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                            addresses.Add(ip.Address + suffix);
+                    }
+                }
+            }
+            catch (System.Exception e)
+            {
+                Plugin.Log.LogDebug($"Couldn't list network addresses: {e.Message}");
+            }
+            addresses.Add($"127.0.0.1{suffix} (this machine)");
+            return string.Join(", ", addresses);
         }
 
         /// <summary>Saves every player in the world now (characters and inventories).</summary>
