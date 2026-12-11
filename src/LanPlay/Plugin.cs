@@ -30,6 +30,8 @@ namespace BookOfTravels.LanPlay
             Log = Logger;
             Settings = new Settings(Config);
             Settings.ApplyCommandLine(Environment.GetCommandLineArgs());
+            if (Settings.ServerMode)
+                ServerData.Apply(Settings.DataDir);
 
             // A client started from the same install writes BepInEx/LogOutput.log too, so give the
             // server its own complete log that can't be clobbered.
@@ -123,6 +125,12 @@ namespace BookOfTravels.LanPlay
         /// <summary>--lan-memory-report: log memory per scene load, and a breakdown once the world is set up.</summary>
         public bool MemoryReport;
 
+        /// <summary>
+        /// --lan-data-dir=PATH: where the server keeps its save database. Unset means the game's own
+        /// profile folder (on Linux, run-server.sh moves that whole profile with XDG_CONFIG_HOME instead).
+        /// </summary>
+        public string DataDir;
+
         public Settings(ConfigFile config)
         {
             Port = config.Bind("General", "Port", 7777,
@@ -158,6 +166,8 @@ namespace BookOfTravels.LanPlay
                     Port.Value = p;
                 else if (TryValue(arg, "--lan-max-players=", out var max) && int.TryParse(max, out var m))
                     MaxPlayers.Value = m;
+                else if (TryValue(arg, "--lan-data-dir=", out var dir) && dir.Length > 0)
+                    DataDir = dir;
             }
         }
 

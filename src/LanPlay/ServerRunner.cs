@@ -23,6 +23,7 @@ namespace BookOfTravels.LanPlay
 
         public void Tick()
         {
+            ServerData.CheckStopRequest();
             if (_started)
             {
                 LogWhenReady();
@@ -77,7 +78,7 @@ namespace BookOfTravels.LanPlay
             manager.maxConnections = Plugin.Settings.MaxPlayers.Value;
 
             Plugin.Log.LogInfo($"Starting LAN server on TCP port {port} (max {manager.maxConnections} players). " +
-                               $"Save database: {Application.persistentDataPath}/data.sav");
+                               $"Save database: {ServerData.DatabasePath}");
             manager.StartServer();
 
             Plugin.Log.LogInfo(NetworkServer.active

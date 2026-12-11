@@ -87,6 +87,32 @@ Settings live in `BepInEx/config/bookoftravels.lanplay.cfg` in the game folder. 
 
 **Uninstall:** run `scripts/install-bepinex.sh --remove` and clear the Steam launch options.
 
+### Windows and Thunderstore
+
+The plugin is a single platform-neutral DLL, so Windows players use the same build. Only the BepInEx
+loader differs, and on Thunderstore that comes from the `BepInEx-BepInExPack` dependency, which the mod
+manager installs.
+
+```sh
+scripts/thunderstore.sh      # -> dist/LanPlay-<version>.zip, upload at thunderstore.io/c/book-of-travels
+```
+
+The package's version is `Plugin.Version` in `src/LanPlay/Plugin.cs`. Bump it and add a
+`thunderstore/CHANGELOG.md` entry before each upload. The package's own README and icon are in
+`thunderstore/`.
+
+Windows hosting uses `windows/start-server.bat` and `windows/stop-server.bat`, which run
+`lanplay-server.ps1`. The package puts them in `BepInEx\plugins\<team>-LanPlay\`. The script finds the
+game through Steam and BepInEx from the mod manager profile it sits in, or from the game folder for a
+manual install. It starts the game headless with the server's save in
+`%LOCALAPPDATA%\BookOfTravelsLanServer` (`--lan-data-dir`) and shows the server's console lines.
+
+Windows can't move the game's profile folder per process the way `XDG_CONFIG_HOME` does on Linux, so
+`--lan-data-dir` points the game's save database (`Database.path`) somewhere else instead. Windows also
+has no SIGTERM for a windowless process, so a clean stop works by creating a `stop-server` file in the
+data folder (in `BepInEx/` when no data folder is set). The plugin checks for it every second and quits,
+saving everyone first. This works on Linux too.
+
 ### Server memory
 
 Measured with `scripts/run-server.sh --lan-memory-report`, which logs memory per scene and a breakdown
