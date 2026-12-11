@@ -87,6 +87,17 @@ Settings live in `BepInEx/config/bookoftravels.lanplay.cfg` in the game folder. 
 
 **Uninstall:** run `scripts/install-bepinex.sh --remove` and clear the Steam launch options.
 
+### Releases
+
+```sh
+scripts/release.sh           # -> dist/release/LanPlay-<version>-windows.zip and -linux.tar.gz
+```
+
+Attach both files to a GitHub release tagged `v<version>`. The Windows zip is a manual install: unzip
+it into the game folder and it adds BepInEx (Windows x64), the plugin, the server scripts and
+`LanPlay-README.txt`. Players then start the game from Steam as usual, and hosts double-click
+`start-server.bat`. The Linux tarball is the client bundle from `scripts/package.sh`.
+
 ### Windows and Thunderstore
 
 The plugin is a single platform-neutral DLL, so Windows players use the same build. Only the BepInEx

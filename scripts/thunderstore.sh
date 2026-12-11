@@ -14,7 +14,7 @@ DESCRIPTION="Run your own Book of Travels server now the official ones are gone.
 WEBSITE_URL="https://github.com/thetrav/bot_mods"
 DEPENDENCIES='["BepInEx-BepInExPack-5.4.2305"]'
 
-version="$(sed -n 's/.*public const string Version = "\([0-9.]*\)".*/\1/p' "$REPO_DIR/src/LanPlay/Plugin.cs")"
+version="$PLUGIN_VERSION"
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   echo "Couldn't read a Major.Minor.Patch version from Plugin.cs (got '$version')." >&2
   exit 1
@@ -53,9 +53,8 @@ cp "$REPO_DIR/thunderstore/README.md" "$REPO_DIR/thunderstore/CHANGELOG.md" "$RE
 
 # Mod managers install everything under plugins/ into BepInEx/plugins/<team>-<name>/.
 cp "$REPO_DIR/src/LanPlay/bin/Release/netstandard2.1/$PLUGIN_NAME.dll" "$stage/plugins/"
-# Windows scripts get CRLF line endings: cmd.exe misreads labels and blocks in LF-only .bat files.
 for f in "$REPO_DIR"/windows/*.bat "$REPO_DIR"/windows/*.ps1; do
-  sed 's/\r*$/\r/' "$f" > "$stage/plugins/$(basename "$f")"
+  copy_crlf "$f" "$stage/plugins/$(basename "$f")"
 done
 
 # Files at the zip root, not inside a folder. -X: no Unix extra fields.
